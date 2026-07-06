@@ -1,0 +1,284 @@
+@import "tailwindcss";
+
+@theme {
+  /* ---- Brand palette ---- */
+  --color-void: #050510;
+  --color-abyss: #08081a;
+  --color-panel: #0d0d24;
+  --color-line: #1c1c3a;
+  --color-accent: #22d3ee;
+  --color-accent-soft: #67e8f9;
+  --color-violet: #8b5cf6;
+  --color-ghost: #9ca3b8;
+
+  /* ---- Typography ---- */
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* keeps anchored sections clear of the fixed navbar */
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background-color: var(--color-void);
+  color: #f1f2f8;
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(34, 211, 238, 0.28);
+  color: #ffffff;
+}
+
+/* ---- Slim custom scrollbar ---- */
+::-webkit-scrollbar {
+  width: 9px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-void);
+}
+::-webkit-scrollbar-thumb {
+  background: #23234a;
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #32326a;
+}
+
+/* ---- Reusable visual language ---- */
+
+/* headline gradient: white -> cyan -> violet */
+.text-gradient {
+  background: linear-gradient(100deg, #ffffff 20%, var(--color-accent-soft) 55%, var(--color-violet) 95%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* faint blueprint grid behind sections — drawn on a pseudo-element so the
+   fade mask never touches the section's actual content */
+.bg-grid {
+  position: relative;
+}
+.bg-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(120, 130, 200, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 130, 200, 0.05) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, black 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 40%, black 40%, transparent 100%);
+  pointer-events: none;
+}
+
+/* glassy card surface */
+.card-surface {
+  background: linear-gradient(160deg, rgba(20, 22, 48, 0.65), rgba(10, 11, 30, 0.85));
+  border: 1px solid rgba(122, 134, 205, 0.14);
+  backdrop-filter: blur(12px);
+}
+
+/* cursor-following spotlight — driven by --spot-x / --spot-y set in JS */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    380px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(34, 211, 238, 0.09),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* thin animated conic border used on featured elements */
+@keyframes border-spin {
+  to {
+    --border-angle: 360deg;
+  }
+}
+@property --border-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+.glow-border {
+  position: relative;
+}
+.glow-border::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--border-angle),
+    transparent 12%,
+    rgba(34, 211, 238, 0.85),
+    rgba(139, 92, 246, 0.85),
+    transparent 40%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: border-spin 5.5s linear infinite;
+  pointer-events: none;
+}
+
+/* keyword marquee in the creative section */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 32s linear infinite;
+}
+
+/* scanning line inside the research panel */
+@keyframes scan {
+  0%,
+  100% {
+    top: 6%;
+    opacity: 0.1;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  50% {
+    top: 92%;
+  }
+}
+.animate-scan {
+  animation: scan 6s ease-in-out infinite;
+}
+
+/* soft pulsing glow for orbs/dots */
+@keyframes pulse-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+}
+.animate-pulse-glow {
+  animation: pulse-glow 2.6s ease-in-out infinite;
+}
+
+/* satellite dot orbiting a circle */
+@keyframes orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-orbit {
+  animation: orbit 6s linear infinite;
+}
+
+/* flowing dashes along SVG connection lines */
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -64px;
+  }
+}
+.animate-dash {
+  stroke-dasharray: 5 11;
+  animation: dash-flow 2.6s linear infinite;
+}
+
+/* data packets streaming down the timeline rail */
+@keyframes stream {
+  from {
+    background-position-y: 0;
+  }
+  to {
+    background-position-y: 40px;
+  }
+}
+.animate-stream {
+  animation: stream 1.6s linear infinite;
+}
+
+/* light sweep across a card on hover */
+.scan-sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(34, 211, 238, 0.08) 48%,
+    rgba(139, 92, 246, 0.06) 55%,
+    transparent 70%
+  );
+  transform: translateX(-110%);
+  transition: transform 0.9s ease;
+  pointer-events: none;
+}
+.scan-sweep:hover::after {
+  transform: translateX(110%);
+}
+
+/* slow vertical drift for decorative particles */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+.animate-drift {
+  animation: drift 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .glow-border::after,
+  .animate-marquee,
+  .animate-scan,
+  .animate-pulse-glow,
+  .animate-drift,
+  .animate-orbit,
+  .animate-dash,
+  .animate-stream {
+    animation: none;
+  }
+  .scan-sweep::after {
+    display: none;
+  }
+}
