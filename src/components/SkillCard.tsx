@@ -32,7 +32,7 @@ export default function SkillCard({ category, order }: SkillCardProps) {
         className="absolute -top-1.5 left-1/2 hidden h-3 w-3 -translate-x-1/2 rounded-full border border-accent/60 bg-accent/25 shadow-[0_0_12px_rgba(34,211,238,0.7)] lg:block"
       />
 
-      <TiltCard className="card-surface flex h-full flex-col rounded-2xl p-7 transition-shadow duration-500 group-hover:shadow-[0_18px_60px_-24px_rgba(34,211,238,0.35)] md:p-8">
+      <TiltCard className="card-surface glow-border-hover flex h-full flex-col rounded-2xl p-7 transition-shadow duration-500 group-hover:shadow-[0_18px_60px_-24px_rgba(34,211,238,0.35)] md:p-8">
         <div className="mb-6 flex items-start justify-between">
           <div className="inline-flex h-13 w-13 items-center justify-center rounded-xl border border-accent/25 bg-accent/8 text-accent transition-all duration-500 group-hover:scale-110 group-hover:bg-accent/15 group-hover:shadow-[0_0_24px_rgba(34,211,238,0.35)]">
             <Icon />

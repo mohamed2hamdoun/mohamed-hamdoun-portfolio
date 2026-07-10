@@ -1,7 +1,9 @@
 import { MotionConfig } from 'framer-motion'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
+import CustomCursor from './components/CustomCursor'
+import ScrollProgress from './components/ScrollProgress'
 import Hero from './sections/Hero'
 import About from './sections/About'
 import Skills from './sections/Skills'
@@ -9,13 +11,22 @@ import Projects from './sections/Projects'
 import Research from './sections/Research'
 import Journey from './sections/Journey'
 import Contact from './sections/Contact'
+import { startSmoothScroll, stopSmoothScroll } from './lib/smoothScroll'
 
 // the full-page 3D stage — heavy, so it streams in after first paint
 const CoreScene = lazy(() => import('./three/CoreScene'))
 
 export default function App() {
+  useEffect(() => {
+    startSmoothScroll()
+    return () => stopSmoothScroll()
+  }, [])
+
   return (
     <MotionConfig reducedMotion="user">
+      <CustomCursor />
+      <ScrollProgress />
+
       {/* fixed 3D layer behind everything */}
       <Suspense fallback={null}>
         <CoreScene />

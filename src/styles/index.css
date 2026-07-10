@@ -18,8 +18,8 @@
 }
 
 html {
-  scroll-behavior: smooth;
-  /* keeps anchored sections clear of the fixed navbar */
+  /* Lenis drives smooth scrolling in JS (src/lib/smoothScroll.ts) — CSS
+     scroll-behavior:smooth would fight its rAF-driven interpolation. */
   scroll-padding-top: 5rem;
 }
 
@@ -29,6 +29,13 @@ body {
   font-family: var(--font-body);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  cursor: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  body {
+    cursor: auto;
+  }
 }
 
 ::selection {
@@ -141,6 +148,36 @@ body {
   mask-composite: exclude;
   animation: border-spin 5.5s linear infinite;
   pointer-events: none;
+}
+
+/* same spinning conic-gradient border, but dormant until hovered — used on
+   every card so the "always-on" .glow-border reads as a featured-only cue */
+.glow-border-hover {
+  position: relative;
+}
+.glow-border-hover::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--border-angle),
+    transparent 12%,
+    rgba(34, 211, 238, 0.85),
+    rgba(139, 92, 246, 0.85),
+    transparent 40%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.glow-border-hover:hover::after {
+  opacity: 1;
+  animation: border-spin 5.5s linear infinite;
 }
 
 /* keyword marquee in the creative section */
@@ -265,10 +302,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   .glow-border::after,
+  .glow-border-hover:hover::after,
   .animate-marquee,
   .animate-scan,
   .animate-pulse-glow,

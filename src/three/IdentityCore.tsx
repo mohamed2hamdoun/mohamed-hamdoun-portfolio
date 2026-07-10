@@ -60,6 +60,12 @@ function makeGlowSprite(): THREE.CanvasTexture {
 const randomUnit = () =>
   new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize()
 
+/** Lets CustomCursor (a plain DOM component outside the canvas) react to the
+ *  core's hover/drag state, since the canvas itself is pointer-events:none. */
+function dispatchCoreCursor(hovered: boolean, dragging: boolean) {
+  window.dispatchEvent(new CustomEvent('core-cursor', { detail: { hovered, dragging } }))
+}
+
 /* ================================================================== */
 /* static structure data                                               */
 /* ================================================================== */
@@ -306,7 +312,15 @@ export default function IdentityCore({ compact, containerRef }: IdentityCoreProp
   const clockRef = useRef(0)
   const [labelsOn, setLabelsOn] = useState(false)
 
-  /* pointer + click + layout listeners */
+  /* ---- drag-to-rotate state ---- */
+  const pointerDownRef = useRef(false)
+  const isDraggingRef = useRef(false)
+  const dragMovedRef = useRef(0)
+  const dragLastPos = useRef({ x: 0, y: 0 })
+  const dragPending = useRef({ x: 0, y: 0 })
+  const dragVelocity = useRef({ x: 0, y: 0 })
+
+  /* pointer + click/drag + layout listeners */
   useEffect(() => {
     refreshAnchors()
     const t1 = setTimeout(refreshAnchors, 800)
@@ -317,19 +331,54 @@ export default function IdentityCore({ compact, containerRef }: IdentityCoreProp
       const el = e.target as HTMLElement | null
       // don't steal clicks from real UI
       if (el?.closest('a, button, input, textarea, select, [role="button"]')) return
-      if (hoveredRef.current) {
+      if (!hoveredRef.current) return
+      pointerDownRef.current = true
+      dragMovedRef.current = 0
+      dragLastPos.current = { x: e.clientX, y: e.clientY }
+      // rotate-drag is desktop-only — touch keeps the hitbox free for page scroll
+      isDraggingRef.current = e.pointerType !== 'touch'
+      dispatchCoreCursor(true, isDraggingRef.current)
+    }
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!pointerDownRef.current) return
+      const dx = e.clientX - dragLastPos.current.x
+      const dy = e.clientY - dragLastPos.current.y
+      dragLastPos.current = { x: e.clientX, y: e.clientY }
+      dragMovedRef.current += Math.abs(dx) + Math.abs(dy)
+      if (isDraggingRef.current) {
+        dragPending.current.x += dx
+        dragPending.current.y += dy
+      }
+    }
+
+    const endPress = (triggerClick: boolean) => {
+      if (!pointerDownRef.current) return
+      pointerDownRef.current = false
+      isDraggingRef.current = false
+      dispatchCoreCursor(hoveredRef.current, false)
+      if (triggerClick && dragMovedRef.current < 6) {
         pulseStart.current = clockRef.current
         burstStart.current = clockRef.current
       }
     }
 
+    const onPointerUp = () => endPress(true)
+    const onPointerCancel = () => endPress(false)
+
     window.addEventListener('resize', onResize)
     window.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    window.addEventListener('pointerup', onPointerUp)
+    window.addEventListener('pointercancel', onPointerCancel)
     return () => {
       clearTimeout(t1)
       clearTimeout(t2)
       window.removeEventListener('resize', onResize)
       window.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('pointermove', onPointerMove)
+      window.removeEventListener('pointerup', onPointerUp)
+      window.removeEventListener('pointercancel', onPointerCancel)
     }
   }, [])
 
@@ -366,7 +415,8 @@ export default function IdentityCore({ compact, containerRef }: IdentityCoreProp
     if (hovered !== hoveredRef.current) {
       hoveredRef.current = hovered
       setLabelsOn(hovered)
-      document.body.style.cursor = hovered ? 'pointer' : ''
+      // CustomCursor owns the visual affordance now; just tell it the state changed
+      if (!pointerDownRef.current) dispatchCoreCursor(hovered, false)
     }
     hoverAmount.current = THREE.MathUtils.lerp(hoverAmount.current, hovered ? 1 : 0, dt * 4)
     const E = hoverAmount.current
@@ -388,7 +438,30 @@ export default function IdentityCore({ compact, containerRef }: IdentityCoreProp
     tiltG.rotation.z = THREE.MathUtils.lerp(tiltG.rotation.z, -pointerNDC.x * 0.14, dt * 2.5)
 
     const sp = spin.current!
-    sp.rotation.y += dt * 0.12
+    if (isDraggingRef.current) {
+      // live drag: pointer delta drives rotation directly, and feeds a
+      // smoothed velocity estimate so releasing keeps the spin going
+      const sensitivity = 0.0062
+      const dyaw = dragPending.current.x * sensitivity
+      const dpitch = dragPending.current.y * sensitivity
+      sp.rotation.y += dyaw
+      sp.rotation.x = THREE.MathUtils.clamp(sp.rotation.x + dpitch, -1.1, 1.1)
+      dragVelocity.current.x = THREE.MathUtils.lerp(dragVelocity.current.x, dyaw, 0.5)
+      dragVelocity.current.y = THREE.MathUtils.lerp(dragVelocity.current.y, dpitch, 0.5)
+      dragPending.current.x = 0
+      dragPending.current.y = 0
+    } else {
+      sp.rotation.y += dt * 0.12
+      // momentum: residual velocity from the drag decays back to idle
+      if (Math.abs(dragVelocity.current.x) > 4e-5 || Math.abs(dragVelocity.current.y) > 4e-5) {
+        sp.rotation.y += dragVelocity.current.x
+        sp.rotation.x = THREE.MathUtils.clamp(sp.rotation.x + dragVelocity.current.y, -1.1, 1.1)
+        dragVelocity.current.x *= 0.945
+        dragVelocity.current.y *= 0.945
+      } else {
+        sp.rotation.x = THREE.MathUtils.lerp(sp.rotation.x, 0, dt * 0.6)
+      }
+    }
 
     // inner lattice rotates a touch faster = depth parallax
     const ng = nodesGroup.current!

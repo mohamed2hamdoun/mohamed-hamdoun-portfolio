@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type MouseEvent } from 'react'
 import { navLinks } from '../data/siteConfig'
+import { scrollToSection } from '../lib/smoothScroll'
 
 /** Fixed navbar: transparent over the hero, glassy after scroll, scroll-spy highlight. */
 export default function Navbar() {
@@ -40,6 +41,12 @@ export default function Navbar() {
     }
   }, [menuOpen])
 
+  const goTo = (href: string) => (e: MouseEvent) => {
+    e.preventDefault()
+    scrollToSection(href)
+    setMenuOpen(false)
+  }
+
   return (
     <>
       <motion.header
@@ -53,7 +60,11 @@ export default function Navbar() {
         }`}
       >
         <nav className="mx-auto flex h-18 max-w-7xl items-center justify-between px-6 sm:px-10">
-          <a href="#home" className="group flex items-center gap-2.5 font-display text-lg font-bold tracking-tight">
+          <a
+            href="#home"
+            onClick={goTo('#home')}
+            className="group flex items-center gap-2.5 font-display text-lg font-bold tracking-tight"
+          >
             <span className="relative flex h-2.5 w-2.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-accent" />
@@ -71,6 +82,7 @@ export default function Navbar() {
                 <li key={href}>
                   <a
                     href={href}
+                    onClick={goTo(href)}
                     className={`relative rounded-full px-4 py-2 text-sm transition-colors duration-300 ${
                       isActive ? 'text-white' : 'text-ghost hover:text-white'
                     }`}
@@ -120,7 +132,7 @@ export default function Navbar() {
               <motion.a
                 key={href}
                 href={href}
-                onClick={() => setMenuOpen(false)}
+                onClick={goTo(href)}
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 12 }}

@@ -1,7 +1,9 @@
 import { motion } from 'framer-motion'
 import Button from '../components/Button'
+import SplitReveal from '../components/SplitReveal'
 import { ArrowIcon } from '../components/Icons'
 import { site } from '../data/siteConfig'
+import { scrollToSection } from '../lib/smoothScroll'
 
 const container = {
   hidden: {},
@@ -43,14 +45,13 @@ export default function Hero() {
           Identity Core / online — Based in the UAE
         </motion.p>
 
-        <motion.h1
-          variants={item}
-          className="font-display text-6xl leading-[0.95] font-bold tracking-tighter sm:text-7xl md:text-8xl lg:text-9xl"
-        >
-          {firstName}
+        {/* GSAP owns this reveal directly (word-mask slide), so it's a plain
+            h1 rather than a motion.h1 — avoids double-animating opacity */}
+        <h1 className="font-display text-6xl leading-[0.95] font-bold tracking-tighter sm:text-7xl md:text-8xl lg:text-9xl">
+          <SplitReveal text={firstName} delay={0.4} onScroll={false} />
           <br />
-          <span className="text-gradient">{lastName}</span>
-        </motion.h1>
+          <SplitReveal text={lastName} gradient delay={0.55} onScroll={false} />
+        </h1>
 
         <motion.h2
           variants={item}
@@ -73,13 +74,17 @@ export default function Hero() {
         </motion.div>
 
         <motion.p variants={item} className="mt-12 font-mono text-[11px] tracking-[0.25em] text-ghost/50 uppercase">
-          Hover the core to inspect it — click to overload it
+          Hover to inspect · drag to spin · click to overload
         </motion.p>
       </motion.div>
 
       {/* scroll cue */}
       <motion.a
         href="#about"
+        onClick={(e) => {
+          e.preventDefault()
+          scrollToSection('#about')
+        }}
         aria-label="Scroll to about section"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

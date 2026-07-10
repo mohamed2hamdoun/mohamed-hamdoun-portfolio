@@ -65,6 +65,7 @@ export default function ProjectCard({ project, order }: ProjectCardProps) {
 
   return (
     <motion.article
+      data-cursor="view"
       initial={{ opacity: 0, y: 44 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
@@ -74,7 +75,7 @@ export default function ProjectCard({ project, order }: ProjectCardProps) {
       <TiltCard
         tilt={4}
         className={`card-surface relative flex h-full flex-col justify-between rounded-2xl p-7 transition-shadow duration-500 md:p-9 ${glow} ${
-          project.featured ? 'glow-border' : ''
+          project.featured ? 'glow-border' : 'glow-border-hover'
         }`}
       >
         {/* HUD corner brackets */}

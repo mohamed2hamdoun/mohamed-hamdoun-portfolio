@@ -1,5 +1,6 @@
 import { motion, useMotionValue, useSpring } from 'framer-motion'
 import { useRef, type ReactNode, type MouseEvent } from 'react'
+import { scrollToSection } from '../lib/smoothScroll'
 
 interface ButtonProps {
   href: string
@@ -39,6 +40,13 @@ export default function Button({
     y.set(0)
   }
 
+  const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (href.startsWith('#')) {
+      e.preventDefault()
+      scrollToSection(href)
+    }
+  }
+
   const styles =
     variant === 'primary'
       ? 'bg-accent text-void hover:bg-accent-soft shadow-[0_0_28px_rgba(34,211,238,0.35)] hover:shadow-[0_0_44px_rgba(34,211,238,0.55)]'
@@ -50,6 +58,7 @@ export default function Button({
       href={href}
       onMouseMove={handleMove}
       onMouseLeave={reset}
+      onClick={handleClick}
       style={{ x: sx, y: sy }}
       target={external ? '_blank' : undefined}
       rel={external ? 'noreferrer noopener' : undefined}
