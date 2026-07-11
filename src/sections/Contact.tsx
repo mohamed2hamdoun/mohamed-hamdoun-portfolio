@@ -6,7 +6,7 @@ import { site } from '../data/siteConfig'
 
 export default function Contact() {
   return (
-    <Section id="contact" className="overflow-hidden">
+    <Section className="overflow-hidden">
       {/* ambient glow behind the CTA */}
       <div
         aria-hidden

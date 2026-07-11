@@ -6,7 +6,7 @@ import { researchAreas } from '../data/researchData'
 
 export default function Research() {
   return (
-    <Section id="research">
+    <Section>
       <div
         aria-hidden
         className="pointer-events-none absolute top-1/4 right-0 -z-10 h-100 w-100 rounded-full bg-violet/6 blur-[130px]"

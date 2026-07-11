@@ -17,17 +17,19 @@
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
-html {
-  /* Lenis drives smooth scrolling in JS (src/lib/smoothScroll.ts) — CSS
-     scroll-behavior:smooth would fight its rAF-driven interpolation. */
-  scroll-padding-top: 5rem;
+html,
+body {
+  /* single fixed viewport app — the Identity Core is the navigation, not
+     a scrolling page. Only a section panel's own inner div scrolls. */
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
   background-color: var(--color-void);
   color: #f1f2f8;
   font-family: var(--font-body);
-  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   cursor: none;
 }

@@ -5,7 +5,7 @@ import { projects } from '../data/projectsData'
 
 export default function Projects() {
   return (
-    <Section id="projects" className="bg-grid">
+    <Section className="bg-grid">
       <SectionHeading
         eyebrow="Projects"
         title="Selected work & concepts"

@@ -3,7 +3,7 @@ import Button from '../components/Button'
 import SplitReveal from '../components/SplitReveal'
 import { ArrowIcon } from '../components/Icons'
 import { site } from '../data/siteConfig'
-import { scrollToSection } from '../lib/smoothScroll'
+import { useSiteStore } from '../store/siteStore'
 
 const container = {
   hidden: {},
@@ -20,14 +20,17 @@ const item = {
 }
 
 /**
- * The Identity Core (rendered by the fixed CoreScene behind the page)
- * sits to the right of this copy on desktop — the hero itself is pure DOM.
+ * The idle "Home" state — the Identity Core (rendered by the fixed
+ * CoreScene behind everything) sits centered/right, and this is pure DOM
+ * copy overlaid on top. There's no scrolling; every CTA opens a section
+ * panel directly via the site store.
  */
 export default function Hero() {
   const [firstName, lastName] = site.name.split(' ')
+  const openSection = useSiteStore((s) => s.openSection)
 
   return (
-    <section id="home" className="relative flex min-h-screen items-center overflow-hidden">
+    <section className="relative flex h-screen items-center overflow-hidden">
       {/* readability shade behind the copy only — keeps the core bright */}
       <div className="pointer-events-none absolute inset-y-0 left-0 w-full max-w-3xl bg-gradient-to-r from-void/70 via-void/30 to-transparent" />
 
@@ -35,7 +38,7 @@ export default function Hero() {
         variants={container}
         initial="hidden"
         animate="show"
-        className="pointer-events-none relative z-10 mx-auto w-full max-w-6xl px-6 pt-20 sm:px-10 lg:px-16"
+        className="pointer-events-none relative z-10 mx-auto w-full max-w-6xl px-6 sm:px-10 lg:px-16"
       >
         <motion.p
           variants={item}
@@ -65,40 +68,18 @@ export default function Hero() {
         </motion.p>
 
         <motion.div variants={item} className="pointer-events-auto mt-10 flex flex-wrap items-center gap-4">
-          <Button href="#projects">
+          <Button onClick={() => openSection('projects')}>
             Explore Work <ArrowIcon />
           </Button>
-          <Button href="#contact" variant="ghost">
+          <Button onClick={() => openSection('contact')} variant="ghost">
             Contact Me
           </Button>
         </motion.div>
 
         <motion.p variants={item} className="mt-12 font-mono text-[11px] tracking-[0.25em] text-ghost/50 uppercase">
-          Hover to inspect · drag to spin · click to overload
+          Drag the core to spin it · click a face to open a section
         </motion.p>
       </motion.div>
-
-      {/* scroll cue */}
-      <motion.a
-        href="#about"
-        onClick={(e) => {
-          e.preventDefault()
-          scrollToSection('#about')
-        }}
-        aria-label="Scroll to about section"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2, duration: 1 }}
-        className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2"
-      >
-        <motion.span
-          animate={{ y: [0, 8, 0] }}
-          transition={{ repeat: Infinity, duration: 2, ease: 'easeInOut' }}
-          className="flex h-12 w-7 items-start justify-center rounded-full border border-white/20 p-2"
-        >
-          <span className="h-2 w-1 rounded-full bg-accent" />
-        </motion.span>
-      </motion.a>
     </section>
   )
 }

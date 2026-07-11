@@ -4,7 +4,7 @@ import Section from '../components/Section'
 import SectionHeading from '../components/SectionHeading'
 import { BrainIcon, CodeIcon, FilmIcon } from '../components/Icons'
 
-/** the identity "layers" the core opens into as this section scrolls in */
+/** the identity layers this face of the core opens into */
 const layers = [
   { id: 'L-01', label: 'AI / Computer Science', detail: 'Intelligent systems, models, methodology', Icon: BrainIcon },
   { id: 'L-02', label: 'Research', detail: 'Healthcare AI, energy systems, climate data', Icon: BrainIcon },
@@ -15,11 +15,11 @@ const layers = [
 
 export default function About() {
   return (
-    <Section id="about" className="bg-grid">
+    <Section className="bg-grid">
       <SectionHeading
         eyebrow="About / Core Layers"
         title="One identity, five layers"
-        description="Scroll and the core opens — each layer is a discipline that feeds the others."
+        description="Five layers of one identity — each a discipline that feeds the others."
       />
 
       <div className="grid gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-20">

@@ -4,19 +4,23 @@ import Section from '../components/Section'
 import SectionHeading from '../components/SectionHeading'
 import TimelineItem from '../components/TimelineItem'
 import { timeline } from '../data/timelineData'
+import { usePanelScrollRef } from '../store/panelScrollContext'
 
 export default function Journey() {
   const lineRef = useRef<HTMLDivElement>(null)
+  // the timeline scrolls inside the section panel now, not the page
+  const panelScrollRef = usePanelScrollRef()
 
   // the glowing line grows as you scroll through the timeline
   const { scrollYProgress } = useScroll({
     target: lineRef,
+    container: panelScrollRef ?? undefined,
     offset: ['start 65%', 'end 70%'],
   })
   const scaleY = useSpring(scrollYProgress, { stiffness: 90, damping: 24 })
 
   return (
-    <Section id="journey" className="bg-grid">
+    <Section className="bg-grid">
       <SectionHeading
         eyebrow="Journey"
         title="From the edit bay to the lab"

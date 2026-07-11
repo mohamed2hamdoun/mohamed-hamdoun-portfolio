@@ -1,37 +1,14 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useState, type MouseEvent } from 'react'
-import { navLinks } from '../data/siteConfig'
-import { scrollToSection } from '../lib/smoothScroll'
+import { useEffect, useState } from 'react'
+import { navLinks } from '../data/sections'
+import { useSiteStore } from '../store/siteStore'
 
-/** Fixed navbar: transparent over the hero, glassy after scroll, scroll-spy highlight. */
+/** Fixed glass navbar — every link is a direct call into the site store, no scrolling involved. */
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
-  const [active, setActive] = useState('home')
+  const activeSection = useSiteStore((s) => s.activeSection)
+  const openSection = useSiteStore((s) => s.openSection)
+  const closeSection = useSiteStore((s) => s.closeSection)
   const [menuOpen, setMenuOpen] = useState(false)
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  // Scroll spy — highlights the section currently in the middle of the viewport
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActive(entry.target.id)
-        }
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    )
-    for (const { href } of navLinks) {
-      const el = document.getElementById(href.slice(1))
-      if (el) observer.observe(el)
-    }
-    return () => observer.disconnect()
-  }, [])
 
   // Lock body scroll while the mobile menu is open
   useEffect(() => {
@@ -41,9 +18,19 @@ export default function Navbar() {
     }
   }, [menuOpen])
 
-  const goTo = (href: string) => (e: MouseEvent) => {
-    e.preventDefault()
-    scrollToSection(href)
+  // Escape closes the mobile menu (the open section panel handles its own Escape)
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
+
+  const goTo = (id: (typeof navLinks)[number]['id']) => () => {
+    if (id) openSection(id)
+    else closeSection()
     setMenuOpen(false)
   }
 
@@ -53,16 +40,11 @@ export default function Navbar() {
         initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.8, delay: 0.4, ease: [0.21, 0.47, 0.32, 0.98] }}
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-          scrolled
-            ? 'border-b border-white/5 bg-void/70 backdrop-blur-xl'
-            : 'border-b border-transparent bg-transparent'
-        }`}
+        className="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-void/60 backdrop-blur-xl"
       >
         <nav className="mx-auto flex h-18 max-w-7xl items-center justify-between px-6 sm:px-10">
-          <a
-            href="#home"
-            onClick={goTo('#home')}
+          <button
+            onClick={goTo(null)}
             className="group flex items-center gap-2.5 font-display text-lg font-bold tracking-tight"
           >
             <span className="relative flex h-2.5 w-2.5">
@@ -72,17 +54,16 @@ export default function Navbar() {
             <span>
               MH<span className="text-accent transition-colors group-hover:text-violet">.</span>
             </span>
-          </a>
+          </button>
 
           {/* Desktop links */}
           <ul className="hidden items-center gap-1 md:flex">
-            {navLinks.map(({ label, href }) => {
-              const isActive = active === href.slice(1)
+            {navLinks.map(({ label, id }) => {
+              const isActive = activeSection === id
               return (
-                <li key={href}>
-                  <a
-                    href={href}
-                    onClick={goTo(href)}
+                <li key={label}>
+                  <button
+                    onClick={goTo(id)}
                     className={`relative rounded-full px-4 py-2 text-sm transition-colors duration-300 ${
                       isActive ? 'text-white' : 'text-ghost hover:text-white'
                     }`}
@@ -95,7 +76,7 @@ export default function Navbar() {
                       />
                     )}
                     <span className="relative">{label}</span>
-                  </a>
+                  </button>
                 </li>
               )
             })}
@@ -128,21 +109,20 @@ export default function Navbar() {
             transition={{ duration: 0.35 }}
             className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-2 bg-void/95 backdrop-blur-2xl md:hidden"
           >
-            {navLinks.map(({ label, href }, i) => (
-              <motion.a
-                key={href}
-                href={href}
-                onClick={goTo(href)}
+            {navLinks.map(({ label, id }, i) => (
+              <motion.button
+                key={label}
+                onClick={goTo(id)}
                 initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 12 }}
                 transition={{ delay: 0.06 * i, duration: 0.4, ease: [0.21, 0.47, 0.32, 0.98] }}
                 className={`font-display text-3xl font-semibold tracking-tight ${
-                  active === href.slice(1) ? 'text-accent' : 'text-white'
+                  activeSection === id ? 'text-accent' : 'text-white'
                 }`}
               >
                 {label}
-              </motion.a>
+              </motion.button>
             ))}
           </motion.div>
         )}

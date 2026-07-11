@@ -13,7 +13,7 @@ export default defineConfig({
         manualChunks: {
           three: ['three', '@react-three/fiber', '@react-three/drei'],
           motion: ['framer-motion'],
-          gsap: ['gsap', 'lenis'],
+          gsap: ['gsap', '@gsap/react'],
         },
       },
     },

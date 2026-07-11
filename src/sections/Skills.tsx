@@ -9,7 +9,7 @@ import { skillCategories } from '../data/skillsData'
  */
 export default function Skills() {
   return (
-    <Section id="skills">
+    <Section>
       <div
         aria-hidden
         className="pointer-events-none absolute top-1/3 left-1/2 -z-10 h-125 w-125 -translate-x-1/2 rounded-full bg-accent/5 blur-[140px]"

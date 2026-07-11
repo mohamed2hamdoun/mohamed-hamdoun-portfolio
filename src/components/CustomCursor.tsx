@@ -1,14 +1,14 @@
 import gsap from 'gsap'
 import { useEffect, useRef, useState } from 'react'
 
-type CursorMode = 'default' | 'hover' | 'view' | 'drag' | 'dragging'
+type CursorMode = 'default' | 'hover' | 'view' | 'drag' | 'dragging' | 'face'
 
 const LABELS: Partial<Record<CursorMode, string>> = {
   view: 'VIEW',
-  drag: 'DRAG',
+  drag: 'SPIN',
 }
 
-const GROWN: CursorMode[] = ['hover', 'view', 'drag', 'dragging']
+const GROWN: CursorMode[] = ['hover', 'view', 'drag', 'dragging', 'face']
 
 /**
  * Desktop-only magnetic cursor: a tight dot plus a lagging ring built with
@@ -16,15 +16,17 @@ const GROWN: CursorMode[] = ['hover', 'view', 'drag', 'dragging']
  * transform tween target each pointermove). Reacts to:
  *  - any `a`/`button`/[role=button] → subtle grow
  *  - anything tagged `data-cursor="view"` → grow + "VIEW" label
- *  - the Identity Core's hover/drag state, broadcast via a `core-cursor`
+ *  - the Identity Core's hover/drag/face state, broadcast via a `core-cursor`
  *    CustomEvent from three/IdentityCore.tsx (the 3D canvas has no DOM
- *    hit-target, so it can't rely on pointerover like everything else)
+ *    hit-target, so it can't rely on pointerover like everything else) —
+ *    hovering a specific cube face shows "OPEN <Section>" instead of SPIN
  */
 export default function CustomCursor() {
   const [enabled] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(hover: hover) and (pointer: fine)').matches,
   )
   const [mode, setMode] = useState<CursorMode>('default')
+  const [faceLabel, setFaceLabel] = useState<string | null>(null)
   const [ready, setReady] = useState(false)
   const dotRef = useRef<HTMLDivElement>(null)
   const ringRef = useRef<HTMLDivElement>(null)
@@ -63,8 +65,11 @@ export default function CustomCursor() {
     }
 
     const onCoreCursor = (e: Event) => {
-      const { hovered, dragging } = (e as CustomEvent<{ hovered: boolean; dragging: boolean }>).detail
-      setMode(dragging ? 'dragging' : hovered ? 'drag' : 'default')
+      const { hovered, dragging, faceLabel: label } = (
+        e as CustomEvent<{ hovered: boolean; dragging: boolean; faceLabel: string | null }>
+      ).detail
+      setFaceLabel(label)
+      setMode(dragging ? 'dragging' : label ? 'face' : hovered ? 'drag' : 'default')
     }
 
     const onDown = () => gsap.to(ringRef.current, { scale: 0.75, duration: 0.25, ease: 'power2.out' })
@@ -86,7 +91,7 @@ export default function CustomCursor() {
 
   if (!enabled) return null
 
-  const label = LABELS[mode]
+  const label = mode === 'face' ? `OPEN ${faceLabel}` : LABELS[mode]
   const grown = GROWN.includes(mode)
   const dragging = mode === 'dragging'
 

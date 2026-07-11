@@ -1,33 +1,23 @@
 import { MotionConfig } from 'framer-motion'
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense } from 'react'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import CustomCursor from './components/CustomCursor'
-import ScrollProgress from './components/ScrollProgress'
+import SectionPanel from './components/SectionPanel'
 import Hero from './sections/Hero'
-import About from './sections/About'
-import Skills from './sections/Skills'
-import Projects from './sections/Projects'
-import Research from './sections/Research'
-import Journey from './sections/Journey'
-import Contact from './sections/Contact'
-import { startSmoothScroll, stopSmoothScroll } from './lib/smoothScroll'
+import { useSiteStore } from './store/siteStore'
 
 // the full-page 3D stage — heavy, so it streams in after first paint
 const CoreScene = lazy(() => import('./three/CoreScene'))
 
 export default function App() {
-  useEffect(() => {
-    startSmoothScroll()
-    return () => stopSmoothScroll()
-  }, [])
+  const activeSection = useSiteStore((s) => s.activeSection)
 
   return (
     <MotionConfig reducedMotion="user">
       <CustomCursor />
-      <ScrollProgress />
 
-      {/* fixed 3D layer behind everything */}
+      {/* fixed 3D layer behind everything — the Identity Core IS the navigation */}
       <Suspense fallback={null}>
         <CoreScene />
       </Suspense>
@@ -39,18 +29,15 @@ export default function App() {
       />
 
       <Navbar />
-      <main className="relative z-10">
+
+      {/* idle "Home" state — hidden from interaction (not the DOM) while a section is open,
+          since the panel already covers it visually at a higher z-index */}
+      <div aria-hidden={activeSection !== null} className={activeSection ? 'pointer-events-none' : ''}>
         <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Research />
-        <Journey />
-        <Contact />
-      </main>
-      <div className="relative z-10">
-        <Footer />
       </div>
+
+      <SectionPanel />
+      <Footer />
     </MotionConfig>
   )
 }

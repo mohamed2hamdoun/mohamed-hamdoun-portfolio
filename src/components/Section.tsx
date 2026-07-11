@@ -1,15 +1,14 @@
 import type { ReactNode } from 'react'
 
 interface SectionProps {
-  id: string
   children: ReactNode
   className?: string
 }
 
-/** Standard section wrapper: anchor id + consistent vertical rhythm. */
-export default function Section({ id, children, className = '' }: SectionProps) {
+/** Standard panel-content wrapper: consistent max-width and padding inside a SectionPanel. */
+export default function Section({ children, className = '' }: SectionProps) {
   return (
-    <section id={id} className={`relative px-6 py-28 sm:px-10 md:py-36 lg:px-16 ${className}`}>
+    <section className={`relative px-6 pt-10 pb-20 sm:px-10 md:pt-14 md:pb-28 lg:px-16 ${className}`}>
       <div className="mx-auto w-full max-w-6xl">{children}</div>
     </section>
   )

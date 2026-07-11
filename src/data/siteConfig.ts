@@ -15,12 +15,3 @@ export const site = {
   github: 'https://github.com/mohamed2hamdoun/',
   youtube: 'https://www.youtube.com/@mohamed_tech1',
 } as const
-
-export const navLinks = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Research', href: '#research' },
-  { label: 'Contact', href: '#contact' },
-] as const
